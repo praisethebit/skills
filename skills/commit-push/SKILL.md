@@ -18,7 +18,9 @@ $ARGUMENTS
 5. The script exits 1 if a push fails. It prints `FAILED push of the code repo` or `FAILED push of the issue repo`. Tell the user which repo failed. A failed push in one repo does not undo the other.
 6. If the script prints `pull --rebase failed`, fix the conflict with `git rebase`, then run the same script call again. With no new change in the paths, it only pushes.
 
-Local extension: read `~/.claude/local/commit-push.md` when it exists, and follow its steps.
+Local extension (empty when it is missing). Follow its steps:
+
+!`cat ~/.claude/local/commit-push.md 2>/dev/null`
 
 A repo whose work folder is a symlink into another git repo (the issue repo) keeps its issues there. Pass each issue file that you changed as a `<work folder>/...` path. The same call commits only those issue files in the issue repo, with the code repo name and hash in the body, and pushes both. All sessions share the issue repo, so the script does not commit the other changes there. For a file in `<work folder>/issues/done/`, it also commits the removal of the old path in `<work folder>/issues/`.
 

@@ -7,7 +7,9 @@ argument-hint: NNN [NNN...]
 
 Arguments: `$ARGUMENTS`.
 
-Local extension: read `~/.claude/local/implement.md` when it exists, and follow its steps.
+Local extension (empty when it is missing). Follow its steps:
+
+!`cat ~/.claude/local/implement.md 2>/dev/null`
 
 With 2 or more issue numbers, do not implement an issue. Follow the local extension for many issues. With no local extension, tell the user to start one session for each issue, each in its own worktree (`claude -w <NNN>`), and stop. When the user later asks for the state, look in `<work folder>/issues/done/` first: `close-issue` moves a closed issue there.
 
