@@ -11,7 +11,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 2. `/clear`. The default model is Sonnet.
 3. Implement one issue per session: `/implement NNN`. The skill implements, reviews, closes and ships the issue. Then `/clear` before the next issue.
    3a. To implement 2 or more issues of one repo at the same time, start each extra session in its own worktree: `claude -w <NNN>`. Two sessions in one checkout can lose edits, because the `pre-commit` hook stashes all unstaged edits during a commit. `commit-push` pushes the worktree commit to `main`. After the session, run `git pull` in the main checkout. In a worktree session, write each path as a literal absolute path.
-4. Run `/workflow-review` one time at the end of an epic (all tickets from one `/to-tickets`). The review proposes a change only for a gap that happened in two or more sessions, or for one failure that proves a rule is missing (for example a breach of a protective rule).
+4. Run `/workflow-review` one time at the end of an epic (all tickets from one `/to-tickets`). The review proposes a change only for a gap that happened in two or more sessions, or for one failure that proves a rule is missing (for example a breach of a protective rule). After `/workflow-review` at the end of each epic, run `/audit <the folders that the epic changed>`. Before a release, or at the end of a project, run `/audit` on the whole repo.
 
 ## Blockers
 

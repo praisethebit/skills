@@ -7,7 +7,7 @@ argument-hint: "[folder or package]"
 
 ## Opus guard
 
-Do this check first, and again at the start of each turn until the skill ends. The skill ends after the `commit-push` call of the log, or when it writes no log (the user selects `stop`, or the work folder of the repo does not exist), or when the user picks no finding. Your system prompt names your model. If the model is not Opus and not Fable, stop. Do not do the next step. Tell the user: "This skill needs Opus or Fable. Press `s` in `/model`, pick Opus (the default) or Fable, then send your last message again."
+Do this check first, and again at the start of each turn until the skill ends. The skill ends after the `commit-push` call of the log, or when it writes no log (the user selects `stop`, or the work folder of the repo does not exist), or when the user picks no finding and no idea. Your system prompt names your model. If the model is not Opus and not Fable, stop. Do not do the next step. Tell the user: "This skill needs Opus or Fable. Press `s` in `/model`, pick Opus (the default) or Fable, then send your last message again."
 
 Why: a `model:` key in a skill lasts for one turn only. Each reply of the user then goes back to the session model.
 
@@ -24,25 +24,7 @@ Two safety rules:
 
 ## 0. Read the audit log
 
-The audit log is the memory of past audits. One file for each audit: `<work folder>/audits/YYYY-MM-DD-HHMM.md`. Ticket labels are not reliable, so use the log and the code.
-
-1. Read the newest file in `<work folder>/audits/`. If there is no file, go to step 1. Read a log in an older layout in the same way. A log with no `Scope:` line has the scope `whole repo`.
-2. Open each logged finding, left-out entry and known entry at its path. Sort it: **gone** (the code no longer has the fault) or **still there**. A `Dropped` entry whose fault is gone is also gone: do not copy it to the new log.
-3. Sort each finding that is still there:
-   - **known**: its `#NNN` is an open issue (the issue file has `status: open`). For a finding with no number, an open issue in the issue folder has a title that names it.
-   - **dropped**: the log has it under `Dropped`.
-   - **open**: none of these.
-
-   When `#NNN` is a closed issue and the fault is still there, report the fault as a new finding and name the closed issue.
-4. Ask about each open finding that has no `asked` tag in the log. Use `AskUserQuestion` with a maximum of 4 findings in one call, and make as many calls as needed. Give each finding these options: `report it again` and 2 or 3 drop options. Write each drop option from the code of that finding, with the reason in the label (for example `drop: too small to merge`, `drop: differs on purpose`). The user can give a different drop reason in the text of "Other". If the text of "Other" says the user wants to keep the finding, treat it as `report it again`. The reason in the `Dropped` entry of the log is the text of the selected drop option without the `drop: ` prefix, or the text of "Other". Start no second dialog for the reason. A finding that the user wants again gets the tag `asked` in `Findings` of the new log, and you report it as a new finding. A finding with the tag `asked` is reported as a new finding and is not asked again.
-5. Find the diff since the last audit. Read `Commit:` and `Scope:` of the newest log. Skip this sub-step when the scope of the log differs from the scope of this audit, or when the commit is not in the history. If not, run `git diff --stat <Commit>..HEAD -- <scope>`. For the scope `whole repo`, give no pathspec: run `git diff --stat <Commit>..HEAD`.
-   - With 0 changed files, ask one question with `AskUserQuestion`: `continue with new probes` or `stop`. When the user selects `stop`, write no log and end the skill.
-   - The report states one line after `What this repo does:`: "N files changed since the audit of <date>."
-6. Put the logged `Not read` parts first in your reading plan. Put the changed files of the diff after them. Pick probes that differ from the logged `Probes`. The mutation probe of step 3 is an exception: run it again.
-
-7. Count the entries of the old log: findings, left-out entries, known entries and `Dropped` entries. The sum of gone, known, dropped and reported again must equal that count. If not, find the entry that you did not sort, and sort it with sub-steps 2 to 4.
-
-Done when each logged finding is gone, known, dropped, or reported again, the count check from sub-step 7 matches, and the diff rule has run.
+Read `~/.claude/skills/audit/previous.md` now and follow step 0. It reads the newest audit log, sorts its entries, and runs the diff rule.
 
 ## 1. Map the repo first
 
@@ -52,7 +34,8 @@ Done when each logged finding is gone, known, dropped, or reported again, the co
 4. Read `GLOSSARY.md` and `docs/adr/` when they exist. Use the glossary terms in finding titles.
 5. Read approximately the last 100 commits (`git log --name-only -n 100 -- <the audited folder>`, or the whole repo when $ARGUMENTS is empty). Files that change often are hot spots.
 6. In a big repo, go deep where a mistake costs the most. This is the first rule. The second rule is the change frequency: give more depth to hot spots. Do not read file by file. State the parts that you did not read.
-7. Count the lines of the files that `git ls-files <scope>` lists, with no lock files, no vendored files and no generated files. Over approximately 2,000 lines: reader mode. If not, start no reader.
+7. Note feature ideas as you read. An idea has proof from the repo with a path: a group of TODO lines on one theme, a README promise with no code, an export with no import, or a flag that does nothing. The readers do not look for ideas.
+8. Count the lines of the files that `git ls-files <scope>` lists, with no lock files, no vendored files and no generated files. Over approximately 2,000 lines: reader mode. If not, start no reader.
 
 **Reader mode.** In one message, start a maximum of 4 Sonnet subagents, one for each group of `~/.claude/skills/audit/readers.md`. Each prompt holds the text of that file, the group, and the recon facts of this step: scope, load, hot spots, and the paths of the issue folder and `docs/adr/`. You run all probes of step 3.
 
@@ -121,6 +104,8 @@ Done when each Must fix candidate has a probe result or a named need.
 - Propose the smallest fix that works. Prefer fixes that delete code. Do not add layers, frameworks or config that the problem does not need.
 - Do not report style preferences, "consider" items, or vague worries.
 - A decision in an ADR is a decision, not a finding. Report it only when it breaks the expected load, or when it causes a security hole or data loss. Then label it `contradicts ADR-NNNN`.
+- Code that no longer agrees with an ADR is a finding with the label `drifts from ADR-NNNN`. Its group follows from its impact, the same as each other finding.
+- When the repo has no test command that runs in one step, that gap is the first finding of Should fix. This is an exception to the rule above that a missing item with no concrete case is not a finding.
 - A known fault is not a new finding. Each one goes in the `Known:` list. A dropped finding is not reported again and is not in the `Known:` list.
 
 ## 5. Output
@@ -137,13 +122,18 @@ The impact sets the group, not the type of problem. Normal use is what the owner
 - **Should fix:** a wrong result in a rare case, risky code without a test, real slowness, duplication, a function that mixes jobs, code that must not exist.
 - **Nice to have:** small speed gains, shorter forms.
 
-Number the findings across all groups, so that the user can say "fix 2 and 5". Give a maximum of 20 findings. Name each smaller finding that you left out in one line. Each finding has a title line with its tag, and all four parts, each part one or two short sentences. A Must fix with the tag `read` has one more line: `Probe needed: <what>`.
+Number the findings across all groups, so that the user can say "fix 2 and 5". Give a maximum of 20 findings. Name each smaller finding that you left out in one line. Each finding has a title line with its tag, and all five parts, each part one or two short sentences. Write the fifth part, `Effort: S/M/L`, after the vet pass (S: hours, M: approximately one day, L: more than one day, tests included). A Must fix with the tag `read` has one more line: `Probe needed: <what>`.
+
+Inside a group, a higher impact comes first. For a similar impact, S comes before M, and M before L.
 
 2. **Orders land on the wrong day** [proven] (`billing/close_day.py:L40-52`)
    - **What this is:** At midnight this job closes the day and bills all orders of that day.
    - **Problem:** It takes "today" from the server clock, which runs in UTC. A test run with a 00:30 Berlin order gave the day before.
    - **Fix:** Calculate the day one time in the time zone of the shop: `datetime.now(ZoneInfo("Europe/Berlin")).date()`. One line. Nothing else changes.
    - **If we skip it:** Late orders show the wrong date, and accounting must correct them by hand.
+   - **Effort:** S
+
+After the findings, show a maximum of 4 feature ideas, numbered `I1` to `I4`, from the recon of step 1. Each idea has a title and its proof path. Show no idea without proof from the repo. The ideas do not count toward the cap of 20 findings. Skip an idea that step 0 sub-step 3a excludes.
 
 End with:
 
@@ -151,9 +141,9 @@ End with:
 - `Verdict:` one line. With a Must fix: what to fix first. With no Must fix: `Stop. No further audit until the next big change.`
 - `Lean: -<N> lines, -<M> dependencies possible.` when lean findings exist.
 - `Not checked:` the parts that you did not read or could not run.
-- The question: "Which findings become issues?" The user answers with numbers in the chat.
+- The question: "Which findings and ideas become issues?" The user answers with numbers in the chat, for example "2, 5, I1".
 
-When you find nothing: write `What this repo does:`, then `Healthy. Nothing to fix.`, and one line about what you checked.
+When you find nothing: write `What this repo does:`, then `Healthy. Nothing to fix.`, and one line about what you checked. When ideas exist, show them and ask the question of this step.
 
 ## Finish
 
