@@ -19,6 +19,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 - When you hit a blocker, stop that requirement. State the requirement, the exact command or error, and what you tried. Then ask the user with `AskUserQuestion`. The options are: the user removes the blocker, the user gives another way, or the user accepts the gap. The user sees only the dialog: put each step that the user must do in the question text. When a step is a command that the user runs, do not open the dialog. Write the command in a fenced code block in the chat, say what to paste back, and end the turn. Why: the user cannot copy text from the dialog.
 - Do not skip, simulate, or silently drop a requirement. Do not close an issue with a requirement that you did not meet and prove. List each accepted gap in the `## Answer`.
 - The user has admin on all machines. Do not assume a setting, service, or permission is locked, off, or impossible. Ask the user to enable, disable, or grant it.
+- A secret that the user gives (a token, a key, a password) never goes in the chat, a dialog option, a command text or a repo file. First look at the path that the repo `AGENTS.md` names. When the secret is not there, give the user a `read -rs` command that writes it to `~/.config/<repo>/<name>` with mode 600, and keep the file after the check. In a command, read the file into a variable. An issue names that path. Why: a pasted secret goes to Anthropic and stays in the transcript, and `chmod` has no effect on a network share such as `~/private`.
 
 ## Long commands
 
@@ -63,7 +64,7 @@ These rules apply to each code review (`/code-review`). Zero findings is a corre
 - When a change that the user asked for is done and its checks pass, call `commit-push`. Do not ask first. Ask only before you ship a file that the user did not ask to change.
 - Do not add a `Co-Authored-By` line or other AI attribution to commits or PRs. The README states the AI use.
 - The shell is zsh with `nonomatch`: an unmatched glob goes to the command as text. Quote a word that starts with `=`, or zsh stops with `= not found`.
-- To wait for a long command, start it with `run_in_background`. To wait for a background command or agent, end the turn: the harness sends a notification. Do not call `sleep`. `pkill -f` and `pgrep -f` match their own shell.
+- To wait for a long command, start it with `run_in_background`. To wait for a background command or agent, end the turn: the harness sends a notification. Do not call `sleep`. Stop a process by its PID (`kill $!`), not with `pkill -f` or `pgrep -f`. Why: they match their own Bash call and stop it with exit 144.
 - A commit subject names the change. It has no issue number: on a public repo, `#106` links to an unrelated GitHub issue, or to nothing.
 - In a repo whose work folder is a symlink into another git repo, one `commit-push` call also commits and pushes the `<work folder>/...` paths that you pass, in that repo. For a change with no code paths, call `commit-push` with the `--issues` form and the `<work folder>/...` paths.
 - Default for a solo repo: one commit for each resolved issue, push to `main`, no PRs. A repo can override this.
