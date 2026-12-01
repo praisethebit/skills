@@ -62,8 +62,8 @@ while IFS= read -r seg; do
   done
   ((files)) || deny '`sed -i` or `perl -i`'
 done < <(grep -oE '(^|[;&|(]|\s)(sed|perl)\s+(-[a-zA-Z]*i|--in-place)[^;&|)]*' <<<"$txt" | sed -E 's/^[;&|([:space:]]+//')
-# why: a Python write names its path in a literal or in a variable, so the hook tests the literal or the last string set to the variable.
-if grep -qE "open\([^)]*,\s*['\"][wa]|\.write_text\(" <<<"$cmd"; then
+# why: a Python or Node write names its path in a literal or in a variable, so the hook tests the literal or the last string set to the variable.
+if grep -qE "open\([^)]*,\s*['\"][wa]|\.write_text\(|(write|append)FileSync\(" <<<"$cmd"; then
   while IFS= read -r a; do
     a=$(sed -E 's/^\s+|\s+$//g' <<<"$a")
     if [[ $a =~ ^[rR]?[\"\'](.*)[\"\']$ ]]; then
@@ -74,12 +74,13 @@ if grep -qE "open\([^)]*,\s*['\"][wa]|\.write_text\(" <<<"$cmd"; then
       val=''
     fi
     if [[ -n $val ]]; then
-      is_tmp "$val" || deny 'a Python write'
+      is_tmp "$val" || deny 'a Python or Node write'
     elif ! grep -q '/tmp/' <<<"$cmd"; then
-      deny 'a Python write'
+      deny 'a Python or Node write'
     fi
   done < <(
     grep -oE "open\(\s*[^,)]+\s*,\s*['\"][wa]" <<<"$cmd" | sed -E "s/^open\(//; s/,\s*['\"][wa]$//"
+    grep -oE "(write|append)FileSync\(\s*[^,)]+" <<<"$cmd" | sed -E 's/^(write|append)FileSync\(//'
     grep -oE "Path\(\s*[^)]+\)\.write_text\(" <<<"$cmd" | sed -E 's/^Path\(//; s/\)\.write_text\($//'
     grep -qE '\.write_text\(' <<<"$cmd" && ! grep -qE 'Path\([^)]+\)\.write_text\(' <<<"$cmd" && echo '?'
   )

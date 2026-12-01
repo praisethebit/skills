@@ -64,7 +64,7 @@ These rules apply to each code review (`/code-review`). Zero findings is a corre
 - When a change that the user asked for is done and its checks pass, call `commit-push`. Do not ask first. Ask only before you ship a file that the user did not ask to change.
 - Do not add a `Co-Authored-By` line or other AI attribution to commits or PRs. The README states the AI use.
 - The shell is zsh with `nonomatch`: an unmatched glob goes to the command as text. Quote a word that starts with `=`, or zsh stops with `= not found`.
-- To wait for a long command, start it with `run_in_background`. To wait for a background command or agent, end the turn: the harness sends a notification. Do not call `sleep`. Stop a process by its PID (`kill $!`), not with `pkill -f` or `pgrep -f`. Why: they match their own Bash call and stop it with exit 144.
+- To wait for a long command, start it with `run_in_background`. To wait for a background command or agent, end the turn: the harness sends a notification. Do not call `sleep`. Stop only a process that this session started, by its PID (`kill $!`), not with `pkill -f` or `pgrep -f`. Why: they match their own Bash call and stop it with exit 144.
 - A commit subject names the change. It has no issue number: on a public repo, `#106` links to an unrelated GitHub issue, or to nothing.
 - In a repo whose work folder is a symlink into another git repo, one `commit-push` call also commits and pushes the `<work folder>/...` paths that you pass, in that repo. For a change with no code paths, call `commit-push` with the `--issues` form and the `<work folder>/...` paths.
 - Default for a solo repo: one commit for each resolved issue, push to `main`, no PRs. A repo can override this.
