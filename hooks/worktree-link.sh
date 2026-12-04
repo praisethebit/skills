@@ -14,6 +14,8 @@ common=$(git -C "$top" rev-parse --path-format=absolute --git-common-dir 2>/dev/
 # why: only a linked worktree has a git dir that is not the common git dir
 [[ $gitdir != "$common" ]] || exit 0
 main=$(dirname "$common")
+# why: a new worktree has no node_modules, and a link to the node_modules of the main checkout gives svelte-check errors
+[[ -f $top/package-lock.json && ! -e $top/node_modules ]] && printf 'This worktree has no node_modules. Before the first test run, run: timeout 300 npm ci --no-audit --no-fund. Do not link the node_modules of the main checkout.\n'
 # why: a new worktree has no gitignored file, for example local.properties with the Android SDK path
 # why: .worktreeinclude in the main checkout names each file to copy, one path for each line, with no glob
 if [[ -f $main/.worktreeinclude ]]; then

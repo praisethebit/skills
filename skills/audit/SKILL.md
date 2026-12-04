@@ -75,7 +75,7 @@ A probe is a check that shows that a suspected fault is real or not real. Limits
 
 Rules:
 
-1. Run the test command of the repo one time, when it needs no device and no host. If not, the test run goes in `Not checked:`.
+1. Run each command of the full test run that the repo `AGENTS.md` names (for example the unit tests and the browser tests) one time. A long run time is not a reason to skip a command. A command that needs a device or a host goes in `Not checked:`.
 2. Each Must fix candidate gets one probe attempt. A candidate is a Must fix candidate when its impact meets the Must fix list of step 5.
 3. A probe that shows no fault deletes the candidate. The probe stays in `Probes`.
 4. A Must fix that stays `read` names what the probe needed, for example "needs an emulator".
