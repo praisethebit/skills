@@ -1,6 +1,6 @@
 # Skills
 
-Hello everyone, this is my Claude Code setup: 14 skills, and the scripts, hooks and rules that connect them. I use it for solo work on my own projects. You are free to take the parts that are useful to you.
+Hello everyone, this is my Claude Code setup: 12 skills, and the scripts, hooks and rules that connect them. I use it for solo work on my own projects. You are free to take the parts that are useful to you.
 
 The folders have the same layout as `~/.claude/`. A file that you want goes to the same path there.
 
@@ -8,7 +8,7 @@ The folders have the same layout as `~/.claude/`. A file that you want goes to t
 
 The skills are in 2 groups. The skills of the first group work alone. The skills of the second group are one workflow.
 
-Each group splits on who can start a skill. A **user-invoked** skill runs only when you type it, for example `/grill-me`. A **model-invoked** skill runs when you type it, and Claude also starts it when the task fits.
+Each group splits on who can start a skill. A **user-invoked** skill runs only when you type it, for example `/research`. A **model-invoked** skill runs when you type it, and Claude also starts it when the task fits.
 
 ### Use alone
 
@@ -16,13 +16,11 @@ Each skill needs only its own folder, or the one other skill that its line names
 
 **User-invoked**
 
-- **[grill-me](./skills/grill-me/SKILL.md)**: Interviews you about a plan or a design until you and Claude have the same understanding. It asks its questions in rounds, and from round 2 each question comes with a recommended answer. It needs `grilling`.
 - **[research](./skills/research/SKILL.md)**: Starts a background agent that answers a question from primary sources. The agent saves the answer in one Markdown file, with a source on each claim and a list of the gaps. It calls `humanize` before it writes.
 - **[handoff](./skills/handoff/SKILL.md)**: Writes a handoff file in `.handoffs/` of the repo, with the state, the decisions, the next action and the open problems. A new session reads the file and continues the work. Run it before `/clear`.
 
 **Model-invoked**
 
-- **[grilling](./skills/grilling/SKILL.md)**: The interview rules that `grill-me` and `grill-with-docs` share.
 - **[domain-modeling](./skills/domain-modeling/SKILL.md)**: Keeps the terms and the decisions of a project in files. A term goes in `GLOSSARY.md`. A decision that is hard to reverse goes in an ADR in `docs/adr/`.
 - **[humanize](./skills/humanize/SKILL.md)**: Writes or rewrites text that a human reads, for example a README, a guide, an ADR or a PR description. It cuts each word that does no work, and it removes the usual AI patterns.
 - **[writing-for-agents](./skills/writing-for-agents/SKILL.md)**: The rules for a document that an agent reads, such as a skill, an `AGENTS.md` or a `CLAUDE.md`.
@@ -44,7 +42,7 @@ I usually plan on Opus and implement on Sonnet. Each issue file names the `model
 
 **User-invoked**
 
-- **[grill-with-docs](./skills/grill-with-docs/SKILL.md)**: The interview of `grill-me`, with `domain-modeling` for the glossary and the ADRs. At the end, it writes the decisions and the acceptance criteria in the issue. An issue that is too big for one ticket gets `stage: spec`.
+- **[grill-with-docs](./skills/grill-with-docs/SKILL.md)**: Interviews you about a plan or a design until you and Claude have the same understanding. It asks its questions in rounds, and from round 2 each question comes with a recommended answer. It uses `domain-modeling` for the glossary and the ADRs. At the end, it writes the decisions and the acceptance criteria in the issue. An issue that is too big for one ticket gets `stage: spec`.
 - **[to-tickets](./skills/to-tickets/SKILL.md)**: Splits a spec into tickets. Each ticket is a thin slice through all layers that you can check alone. It has a maximum of 6 acceptance criteria, and it names the tickets that block it.
 - **[implement](./skills/implement/SKILL.md)**: `/implement 042` does one issue from start to end. It makes the change, proves each acceptance criterion, starts a code review on Opus in the background and fixes the findings. Then it closes the issue and ships the work in one commit. If the issue is not clear, it stops. A finding outside the ticket becomes a new issue, if you agree.
 - **[audit](./skills/audit/SKILL.md)**: A one-time quality audit of a repo or a folder. It reports ranked findings, for example a bug, a security hole, risky code without tests, a slow path or code to delete. You pick the findings that become issues. It changes no code. It reads the log of the last audit first, so it does not ask about the same finding again.
@@ -135,6 +133,6 @@ The second hook is strict. Leave it out if you want Claude to write files from t
 
 ## Credits
 
-`domain-modeling`, `grill-me`, `grill-with-docs`, `grilling`, `research`, `to-tickets` and `writing-for-agents` are forks of [the skills of Matt Pocock](https://github.com/mattpocock/skills). They keep his MIT notice.
+`domain-modeling`, `grill-with-docs`, `research`, `to-tickets` and `writing-for-agents` are forks of [the skills of Matt Pocock](https://github.com/mattpocock/skills). They keep his MIT notice.
 
 `humanize` is built from the `technical-writing` and `unslop` skills of [`pstack`](https://github.com/cursor/plugins/tree/main/pstack). Its `NOTICE.md` has the licence.

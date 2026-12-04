@@ -6,7 +6,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 
 ## Workflow
 
-1. Plan: `/grill-with-docs`, then `/to-tickets`, in one session on Opus (default) or Fable. Start it with `claude --model opus`, or press `s` in the `/model` picker. Plain `/model opus` saves Opus as the default. Pick Fable by hand for a large epic. `/grill-with-docs`, `/grill-me`, `/to-tickets`, `/audit` and `/workflow-review` stop when the model is not Opus and not Fable.
+1. Plan: `/grill-with-docs`, then `/to-tickets`, in one session on Opus (default) or Fable. Start it with `claude --model opus`, or press `s` in the `/model` picker. Plain `/model opus` saves Opus as the default. Pick Fable by hand for a large epic. `/grill-with-docs`, `/to-tickets`, `/audit` and `/workflow-review` stop when the model is not Opus and not Fable.
    1a. Size of a ticket: a maximum of 6 acceptance criteria, and work in one seam. Added findings (`add-issue`) can take a ticket to a maximum of 10 criteria. Use approximately 800 changed lines as a guide. The fixed checks that a repo copies into each ticket do not count. When a feature needs fixed checks (for example a UI review), put them in one "Finish" ticket at the end of the feature, not in each ticket. A feature has a maximum of 4 tickets before its Finish ticket. A Finish ticket fixes a maximum of 6 findings, high severity first. Each other finding becomes a new ticket. The Finish ticket closes when each high-severity finding is fixed or has a ticket.
 2. `/clear`. The default model is Sonnet.
 3. Implement one issue per session: `/implement NNN`. The skill implements, reviews, closes and ships the issue. Then `/clear` before the next issue.
