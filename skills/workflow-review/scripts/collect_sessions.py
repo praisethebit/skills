@@ -947,7 +947,7 @@ def main():
         tpath = transcripts_dir / f"{Path(s['file']).stem}.md"
         log_repos = list(dict.fromkeys([r for r in [session_repo(s["meta"].get("cwd"), repos), *repos] if r]))
         git_logs = [(r, git_log_patch(r, s["stats"]["first_ts"], s["stats"]["last_ts"])) for r in log_repos]
-        tpath.write_text(render_transcript(s["meta"], s["stats"], s["skills_used"], s["_entries"], git_logs))
+        tpath.write_text(render_transcript(s["meta"], s["stats"], s["skills_used"], s["_entries"], git_logs), encoding="utf-8")
         s["transcript_path"] = str(tpath)
         del s["_entries"]
 
@@ -982,7 +982,7 @@ def main():
         },
         "sessions": sessions,
     }
-    (out_dir / "inventory.json").write_text(json.dumps(inventory, indent=2))
+    (out_dir / "inventory.json").write_text(json.dumps(inventory, indent=2), encoding="utf-8")
 
     st = inventory["stats"]
     print("scope:             " + ("all sessions" if args.all_sessions else ", ".join(str(r) for r in repos)))

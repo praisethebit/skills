@@ -161,6 +161,11 @@ push_repo() {
       echo "ship: pull --no-rebase failed in $name, commit is local only" >&2
       return 1
     fi
+  # why: a pull on a branch that does not track the default branch can put the commits of a different change into a PR branch
+  elif [[ $(git -C "$d" rev-parse --abbrev-ref '@{u}' 2>/dev/null) != "$(git -C "$d" symbolic-ref -q --short refs/remotes/origin/HEAD || echo origin/main)" ]]; then
+    printf '%s\n' "$push_err" >&2
+    echo "ship: the remote branch is ahead in $name, and ship pulls only for the default branch, commit is local only" >&2
+    return 1
   # why: --autostash lets the rebase run when unrelated files have unstaged changes
   # why: one code checkout has only one session, so the stash holds only its own edits
   elif ! git -C "$d" pull -q --rebase --autostash; then
