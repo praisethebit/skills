@@ -20,7 +20,7 @@ txt=$(awk '
   match($0, /<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z_0-9]*/) {
     w = substr($0, RSTART, RLENGTH); gsub(/<<-?[[:space:]]*["\x27]?/, "", w); end = w
   }
-  { print }' <<<"$cmd" | perl -0pe "s/(?<![>])(?<!> )(?<!tee )('[^']*'|\"(?:[^\"\\\\]|\\\\.)*\")/''/g")
+  { print }' <<<"$cmd" | perl -0pe "s/((?:> ?|tee )(?:'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"))|('[^']*'|\"(?:[^\"\\\\]|\\\\.)*\")/defined \$1 ? \$1 : q('')/ge")
 # why: a session sets S=<scratchpad> and writes to $S/x, so a variable set to a temp path is a temp path.
 tmpvars=$(grep -oE '(^|[;&|[:space:]])[A-Za-z_][A-Za-z_0-9]*=["'"'"']?(/tmp/|\$TMPDIR|\$\{TMPDIR|\$\(mktemp|((/mnt)?/[A-Za-z]|[A-Za-z]:)[/\\]+[Uu]sers[/\\]+[^/\\ ]+[/\\]+[Aa]pp[Dd]ata[/\\]+[Ll]ocal[/\\]+[Tt]emp[/\\])' <<<"$cmd" | sed -E 's/^[;&|[:space:]]*//; s/=.*//')
 # why: a relative write after `cd <temp dir>` is a temp write only when that cd is the one cd of the command.
