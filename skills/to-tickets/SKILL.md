@@ -103,6 +103,7 @@ effort: <low|medium|high>
 blocked_by: 018, 019
 behavior_spec: <docs/spec/file.md, or none; only where the rule is on>
 seam: <repo-relative paths, or none>
+owner_check: <yes, or no key>
 stage: next
 feature: <feature name>
 ---
@@ -122,7 +123,7 @@ The end-to-end behaviour this ticket makes work, from the user's perspective, no
 - The adjacent work that the ticket does not ask for, or "None."
 ```
 
-In a repo where the `AGENTS.md` has the line ``Behavior spec: `docs/spec/`.``, write `behavior_spec: <files in docs/spec/>` (or `none` for a ticket with no behavior change), and write each criterion that states what the product does as a behavior criterion. Read `## Behavior spec` in the tracker doc for the form. Write `seam` in every ticket by the rules in `## Seam` of the tracker doc. Write `stage: next` in every ticket. Write the proof type of each criterion from the list in `~/.claude/issue-tracker.md`. Write `model` and `effort` by the mapping in the same doc. In `## Out of scope`, list each adjacent change that the implementer could do by mistake. Write `feature` when the run makes 2 or more tickets. Omit `blocked_by` when the ticket has no blocker. Write a value with quotes only where YAML needs them (for example `blocked_by: "019"`).
+In a repo where the `AGENTS.md` has the line ``Behavior spec: `docs/spec/`.``, write `behavior_spec: <files in docs/spec/>` (or `none` for a ticket with no behavior change), and write each criterion that states what the product does as a behavior criterion. Read `## Behavior spec` in the tracker doc for the form. Write `seam` in every ticket by the rules in `## Seam` of the tracker doc. Write `stage: next` in every ticket. Write the proof type of each criterion from the list in `~/.claude/issue-tracker.md`. Write `model` and `effort` by the mapping in the same doc. Write `owner_check: yes` by the rule in `## Owner check` of the same doc (never on a Finish ticket). In `## Out of scope`, list each adjacent change that the implementer could do by mistake. Write `feature` when the run makes 2 or more tickets. Omit `blocked_by` when the ticket has no blocker. Write a value with quotes only where YAML needs them (for example `blocked_by: "019"`).
 
 </local-ticket-template>
 
