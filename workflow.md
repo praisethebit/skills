@@ -10,7 +10,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
    1a. Size of a ticket: a maximum of 6 acceptance criteria, and work in one seam. Added findings (`add-issue`) can take a ticket to a maximum of 10 criteria. Use approximately 800 changed lines as a guide. The fixed checks that a repo copies into each ticket do not count. When an epic needs fixed checks (for example a UI review), put them in one "Finish" ticket at the end of the epic (all tickets of one `/to-tickets` run), not in each ticket. A Finish ticket fixes a maximum of 6 findings, high severity first. Each other finding becomes a new ticket. The Finish ticket closes when each high-severity finding is fixed or has a ticket.
 2. `/clear`. The default model is Sonnet.
 3. Implement one issue per session: `/implement NNN`. The skill implements, reviews, closes and ships the issue. Then `/clear` before the next issue.
-   3a. To implement 2 or more issues of one repo at the same time, start each extra session in its own worktree: `claude -w <NNN>`. Two sessions in one checkout can lose edits, because the `pre-commit` hook stashes all unstaged edits during a commit. `commit-push` pushes the worktree commit to `main`. After the session, run `git pull` in the main checkout. In a worktree session, write each path as a literal absolute path.
+   3a. To implement 2 or more issues of one repo at the same time, start each extra session in its own worktree: `claude -w <NNN>`. Two sessions in one checkout can lose edits, because the `pre-commit` hook stashes all unstaged edits during a commit. `commit-push` pushes the worktree commit to `main`. `ship` then updates the main checkout, when that checkout has no edits. In a worktree session, write each path as a literal absolute path.
 4. Run `/workflow-review` one time at the end of an epic (all tickets from one `/to-tickets`). The review proposes a change only for a gap that happened in two or more sessions, or for one failure that proves a rule is missing (for example a breach of a protective rule). After `/workflow-review` at the end of each epic, run `/audit <the folders that the epic changed>`. Before a release, or at the end of a project, run `/audit` on the whole repo.
 
 ## Blockers
@@ -25,6 +25,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 
 - Run a command that can take more than 2 minutes with `run_in_background`, or give it an explicit `timeout`. Put `timeout N` in each background command, also around an `until` loop, and tell the user N. Before you tell the user a run time, measure it (`ps -o etime`).
 - Search a named folder (`~`, `~/.claude`, `~/.local` or the app folder) with `timeout 30`. A search from `/` stops at the 120 s limit.
+- Keep the output of one Bash call below 28 KB: the harness shows only 2 KB of a larger output. Before you print 2 or more files, check their sizes with `wc -c`.
 - Use `ssh -o ConnectTimeout=10 -o ServerAliveInterval=15`. Use `timeout 60` before each `adb` command.
 - If a command times out, exits with code 124, or "was moved to the background", find the cause. When the cause is clear and you can remove it (for example a `timeout` that is too short), run the command one more time with the fix. If the second run fails, or the cause is not clear, it is a blocker: report it. Do not retry in a loop and do not continue as if it passed.
 - Run each live write as its own Bash call. A live write changes a host, a cluster, a secret store or GitHub, uses `sudo`, or installs from the network. The auto-mode classifier can deny it, and a denial stops each command in the same call.
@@ -48,6 +49,7 @@ These rules apply to each code review (`/code-review`). Zero findings is a corre
 - Write all prose in ASD-STE100 Simplified Technical English. This includes docs, issues, ADRs, commit messages, skills, and `CLAUDE.md` / `AGENTS.md`. The `adhd-ste` output style holds the chat rules.
 - For human docs, use the `humanize` skill for the doc rules. For a skill, `AGENTS.md` or `CLAUDE.md`, use the `writing-for-agents` skill. ASD-STE100 still applies to both.
 - Change a file with the `Edit` or `Write` tool. Why: the harness file-state check sees only these two tools. A `python`, `sed -i` or heredoc write in Bash skips this check. This rule overrides the auto mode note that allows `sed`, heredoc and short-script edits.
+- Read a file that you will change with the `Read` tool, not with `cat` or `sed -n` in Bash. Why: `Edit` needs a `Read` call of the file, so the text that `cat` showed comes back a second time.
 - Code, identifiers, and quotations stay as they are.
 - In code, scripts and config, write a comment as one line with one sentence, 160 characters or less from the comment marker. Two facts are 2 comments. Keep a comment only in one of these 4 classes:
   1. A `why:` comment for a fact about an external tool (git, zsh, Claude Code, an OS) that the code cannot show.

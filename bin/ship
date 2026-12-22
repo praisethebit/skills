@@ -183,6 +183,21 @@ push_repo() {
   [[ -z $(git -C "$d" diff --name-only --diff-filter=U) ]] || echo "ship: pushed, but your unstaged changes conflict with the pull in $name. See 'git stash list'" >&2
 }
 
+# update_main: after a push from a worktree, move the main checkout forward to the pushed branch.
+# why: a session in the main checkout can have edits, so a checkout with a changed tracked file stays as it is
+update_main() {
+  local common main
+  common=$(git rev-parse --path-format=absolute --git-common-dir)
+  [[ $(git rev-parse --absolute-git-dir) != "$common" ]] || return 0
+  main=$(dirname "$common")
+  [[ $(git -C "$main" rev-parse --abbrev-ref '@{u}' 2>/dev/null) == "$(git rev-parse --abbrev-ref '@{u}')" ]] || return 0
+  if [[ -z $(git -C "$main" status --porcelain --untracked-files=no) ]] && git -C "$main" merge -q --ff-only '@{u}' 2>/dev/null; then
+    echo "main checkout: updated"
+  else
+    echo "main checkout: not updated, run 'git pull' in $main"
+  fi
+}
+
 rc=0
 code_hash=
 if (( ! issues_only )); then
@@ -244,6 +259,7 @@ if (( ! issues_only )); then
   fi
   code_pushed=1
   push_repo . || { echo "ship: FAILED push of the code repo" >&2; rc=1; code_pushed=0; }
+  if (( code_pushed )); then update_main; fi
   git log -1 --format='%h %s'
   left=$(git status --short --untracked-files=no)
   [[ -z $left ]] || printf 'not staged:\n%s\n' "$left"
