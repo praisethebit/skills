@@ -22,7 +22,7 @@ Each skill needs only its own folder, or the one other skill that its line names
 **Model-invoked**
 
 - **[domain-modeling](./skills/domain-modeling/SKILL.md)**: Keeps the terms and the decisions of a project in files. A term goes in `GLOSSARY.md`. A decision that is hard to reverse goes in an ADR in `docs/adr/`.
-- **[humanize](./skills/humanize/SKILL.md)**: Writes or rewrites text that a human reads, for example a README, a guide, an ADR or a PR description. It cuts each word that does no work, and it removes the usual AI patterns.
+- **[humanize](./skills/humanize/SKILL.md)**: Writes, rewrites or reviews text that a person reads or hears, for example a README, a message, an essay, a story or a video script. It keeps the facts and the opinions of the writer, and it lists what it added. It can also write in your own voice. My voice files are not in this repo, and the skill works without one.
 - **[writing-for-agents](./skills/writing-for-agents/SKILL.md)**: The rules for a document that an agent reads, such as a skill, an `AGENTS.md` or a `CLAUDE.md`.
 
 ### The workflow
@@ -92,7 +92,7 @@ The work folder can be a symlink into a second git repo. Then the issue files st
 
 `workflow.md` holds the rules for all repos: the workflow steps, the size of a ticket, what to do at a blocker, the review rules, the writing rules and the git rules. The line `@~/.claude/workflow.md` in `~/.claude/CLAUDE.md` loads it.
 
-The writing rules ask for ASD-STE100 Simplified Technical English in all prose. That is my preference. Change the section to yours.
+The writing rules ask for ASD-STE100 Simplified Technical English in all prose, except in text that `humanize` writes. That is my preference. Change the section to yours.
 
 ### The scripts
 
@@ -135,4 +135,4 @@ The second hook is strict. Leave it out if you want Claude to write files from t
 
 `domain-modeling`, `grill-with-docs`, `research`, `to-tickets` and `writing-for-agents` are forks of [the skills of Matt Pocock](https://github.com/mattpocock/skills). They keep his MIT notice.
 
-`humanize` is built from the `technical-writing` and `unslop` skills of [`pstack`](https://github.com/cursor/plugins/tree/main/pstack). Its `NOTICE.md` has the licence.
+`humanize` is written from scratch. Some of its ideas come from 4 projects: [`anti-slop`](https://github.com/miqdadbadjuber/anti-slop), [`avoid-ai-writing`](https://github.com/conorbronsdon/avoid-ai-writing), [`humanizer`](https://github.com/blader/humanizer) and [`no-ai-slop`](https://github.com/petergyang/no-ai-slop).

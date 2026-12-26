@@ -46,8 +46,9 @@ These rules apply to each code review (`/code-review`). Zero findings is a corre
 
 ## Writing
 
-- Write all prose in ASD-STE100 Simplified Technical English. This includes docs, issues, ADRs, commit messages, skills, and `CLAUDE.md` / `AGENTS.md`. The `adhd-ste` output style holds the chat rules.
-- For human docs, use the `humanize` skill for the doc rules. For a skill, `AGENTS.md` or `CLAUDE.md`, use the `writing-for-agents` skill. ASD-STE100 still applies to both.
+- Write all prose in ASD-STE100 Simplified Technical English. This includes issues, ADRs, commit messages, skills, and `CLAUDE.md` / `AGENTS.md`. The `adhd-ste` output style holds the chat rules.
+- Exception: text that the `humanize` skill writes, and the files of that skill, are in plain, natural English. ASD-STE100 applies to such a text only when the user asks for it.
+- For human docs, use the `humanize` skill. For a skill, `AGENTS.md` or `CLAUDE.md`, use the `writing-for-agents` skill.
 - Change a file with the `Edit` or `Write` tool. Why: the harness file-state check sees only these two tools. A `python`, `sed -i` or heredoc write in Bash skips this check. This rule overrides the auto mode note that allows `sed`, heredoc and short-script edits.
 - Read a file that you will change with the `Read` tool, not with `cat` or `sed -n` in Bash. Why: `Edit` needs a `Read` call of the file, so the text that `cat` showed comes back a second time.
 - Code, identifiers, and quotations stay as they are.
