@@ -30,6 +30,10 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 - If a command times out, exits with code 124, or "was moved to the background", find the cause. When the cause is clear and you can remove it (for example a `timeout` that is too short), run the command one more time with the fix. If the second run fails, or the cause is not clear, it is a blocker: report it. Do not retry in a loop and do not continue as if it passed.
 - Run each live write as its own Bash call. A live write changes a host, a cluster, a secret store or GitHub, uses `sudo`, or installs from the network. The auto-mode classifier can deny it, and a denial stops each command in the same call.
 
+## Subagents
+
+- Set `model: sonnet` for a subagent that only reads, searches, lists or measures. With no `model`, a `general-purpose` subagent runs on the model of the session. Keep the session model for a subagent that designs, draws, writes or reviews.
+
 ## Review rules
 
 These rules apply to each code review (`/code-review`). Zero findings is a correct result.

@@ -13,16 +13,18 @@ deny() {
   exit 2
 }
 # why: a heredoc body and a quoted string are text, not a program, so a commit message or a Markdown quote passes the sed and redirect checks
-# why: a quoted string right after `>` stays, because it is a redirect target
+# why: a quoted string right after `>` or `cd` stays, because it is a redirect target or the folder of a relative target
 # why: the Python check reads the full command, because a Python program is a heredoc body
 txt=$(awk '
   end != "" { if ($0 ~ "^[[:space:]]*" end "$") end = ""; next }
   match($0, /<<-?[[:space:]]*["\x27]?[A-Za-z_][A-Za-z_0-9]*/) {
     w = substr($0, RSTART, RLENGTH); gsub(/<<-?[[:space:]]*["\x27]?/, "", w); end = w
   }
-  { print }' <<<"$cmd" | perl -0pe "s/((?:> ?|tee )(?:'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"))|('[^']*'|\"(?:[^\"\\\\]|\\\\.)*\")/defined \$1 ? \$1 : q('')/ge")
+  { print }' <<<"$cmd" | perl -0pe "s/((?:> ?|tee |cd )(?:'[^']*'|\"(?:[^\"\\\\]|\\\\.)*\"))|('[^']*'|\"(?:[^\"\\\\]|\\\\.)*\")/defined \$1 ? \$1 : q('')/ge")
 # why: a session sets S=<scratchpad> and writes to $S/x, so a variable set to a temp path is a temp path.
 tmpvars=$(grep -oE '(^|[;&|[:space:]])[A-Za-z_][A-Za-z_0-9]*=["'"'"']?(/tmp/|\$TMPDIR|\$\{TMPDIR|\$\(mktemp|((/mnt)?/[A-Za-z]|[A-Za-z]:)[/\\]+[Uu]sers[/\\]+[^/\\ ]+[/\\]+[Aa]pp[Dd]ata[/\\]+[Ll]ocal[/\\]+[Tt]emp[/\\])' <<<"$cmd" | sed -E 's/^[;&|[:space:]]*//; s/=.*//')
+# why: Git Bash on Windows sets TEMP and TMP to the temp folder of the user.
+tmpvars+=$'\nTEMP\nTMP'
 # why: a relative write after `cd <temp dir>` is a temp write only when that cd is the one cd of the command.
 cds=$(grep -oE '(^|[;&|(])[[:space:]]*cd[[:space:]]+[^;&|[:space:]]+' <<<"$txt" | sed -E 's/^.*cd[[:space:]]+//; s/["'"'"']//g')
 tmpcwd=0
