@@ -115,8 +115,11 @@ Read `$SKILL_ROOT/references/workflow-improvements.md` and follow it. A change c
 Set `REPORT_FILE`. The transcripts and `inventory.json` stay in `REPORT_DIR`.
 
 1. Run `git -C <working folder> rev-parse --path-format=absolute --git-common-dir`. Keep the output as `GIT_DIR`. Its parent folder is the main checkout (also when the session runs in a worktree).
-2. If the command fails, or `<main checkout>/.git` is not `GIT_DIR` (a bare repo or a submodule), set `REPORT_FILE` to `$REPORT_DIR/report.md`.
-3. Otherwise set `REPORT_FILE` to `<main checkout>/.workflow-review/<YYYY-MM-DD-HHMM>.md`. Get the name with `date -d "<RUN_START value>" +%Y-%m-%d-%H%M` (local time): write the literal `RUN_START` value, because an unset variable gives midnight. Run `mkdir -p` on the folder. A second run in the same minute overwrites the file.
+2. Set the report folder:
+   - `<main checkout>/.git` is `GIT_DIR`: `<main checkout>/.workflow-review`.
+   - The command fails with `not a git repository`: `<working folder>/.workflow-review`. Skip item 4.
+   - Any other result (a bare repo, a submodule, another git error): set `REPORT_FILE` to `$REPORT_DIR/report.md`. Skip items 3 and 4.
+3. Set `REPORT_FILE` to `<report folder>/<YYYY-MM-DD-HHMM>.md`. Get the name with `date -d "<RUN_START value>" +%Y-%m-%d-%H%M` (local time): write the literal `RUN_START` value, because an unset variable gives midnight. Run `mkdir -p` on the folder. A second run in the same minute overwrites the file.
 4. Run `mkdir -p "$GIT_DIR/info"`. Add the line `.workflow-review/` to `$GIT_DIR/info/exclude` (write the literal path), only when the file has no such line (check with `grep -qxF`). Change no tracked file.
 
 Write `REPORT_FILE` with these 5 sections, in this order:
