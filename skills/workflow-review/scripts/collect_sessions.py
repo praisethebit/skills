@@ -170,7 +170,7 @@ def parse_args():
     p.add_argument(
         "--include-headless",
         action="store_true",
-        help="also collect headless claude -p sessions (entrypoint sdk-cli); the default skips them",
+        help="also collect headless claude -p sessions; the default skips them",
     )
     p.add_argument("--out", default="./workflow-review-run")
     return p.parse_args()
@@ -525,7 +525,9 @@ class SessionParser:
                 if self.meta.get("cwd") and not self._scripts_ready:
                     self._scripts_ready = True
                     self.test_scripts = self.scripts_for_cwd(self.meta["cwd"])
-                if self.meta.get("entrypoint") == "sdk-cli":
+                # why: a `claude -p` run that a desktop session starts gets the entrypoint of that session.
+                inherited = obj.get("entrypointInherited") and obj.get("promptSource") == "sdk"
+                if self.meta.get("entrypoint") == "sdk-cli" or inherited:
                     self.headless = True
             if not in_window:
                 continue
@@ -754,7 +756,7 @@ def render_transcript(meta, stats, skills_used, entries, git_logs=None) -> str:
         f"# Session {meta.get('id')}" + (" [headless]" if meta.get("headless") else ""),
         f"- cwd: {meta.get('cwd')}",
         f"- started: {meta.get('started_at') or stats.get('first_ts')}",
-        f"- headless: {'yes (entrypoint sdk-cli)' if meta.get('headless') else 'no'}",
+        f"- headless: {'yes' if meta.get('headless') else 'no'}",
         f"- skills detected: {', '.join(skills_used) or '(none)'}",
         f"- stats: {stats['user_turns']} user turns, {stats['assistant_turns']} assistant turns, "
         f"{stats['tool_calls']} tool calls ({stats['repeated_tool_calls']} repeated), "
@@ -807,6 +809,19 @@ def session_matches_repo(cwd, repo: Path) -> bool:
 
 def session_matches_repos(cwd, repos) -> bool:
     return any(session_matches_repo(cwd, repo) for repo in repos)
+
+
+def first_cwd(path: Path):
+    """The cwd that parse_claude_session puts in the meta of a session file."""
+    has_id = False
+    try:
+        for obj in iter_jsonl_records(path):
+            has_id = has_id or bool(obj.get("sessionId"))
+            if has_id and obj.get("cwd"):
+                return obj["cwd"]
+    except OSError:
+        pass
+    return None
 
 
 def infer_session_repos(sessions):
@@ -907,6 +922,9 @@ def main():
     in_scope_count = 0
     files = find_claude_session_files(claude_homes, start)
     for mtime, path in files:
+        # why: a full parse of each file of all repos takes minutes, and the first cwd already decides the scope
+        if not args.all_sessions and not session_matches_repos(first_cwd(path), repos):
+            continue
         if has_review_command(path):
             continue
         parsed = parse_claude_session(path, start, end, test_matchers, scripts_for_cwd, user_matchers)

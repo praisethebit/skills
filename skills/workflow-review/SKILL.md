@@ -64,6 +64,7 @@ Create the run folder with `mktemp -d "${TMPDIR:-/tmp}/workflow-review-XXXXXXXX"
 python3 "$SKILL_ROOT/scripts/collect_sessions.py" --out "$REPORT_DIR" <window flag> <scope flags> <test flags>
 ```
 
+- On Windows, write `PYTHONUTF8=1 python` in place of `python3`: there, `python3` can be the stub of the Microsoft Store.
 - Scope flags: `--repo PATH` for each project (the default is the repo of the working directory), or `--all-sessions`.
 - Test flags: one `--test-pattern REGEX` for each test command that the `AGENTS.md` of each repo in scope names. With all sessions, read the `AGENTS.md` of each repo that has a session in the window.
 - `--skills-dir PATH` adds a skill folder.

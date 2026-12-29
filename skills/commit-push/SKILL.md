@@ -20,7 +20,7 @@ $ARGUMENTS
 
 Local extension (empty when it is missing). Follow its steps:
 
-!`cat ~/.claude/local/commit-push.md 2>/dev/null`
+!`cat ~/.claude/local/commit-push.md 2>/dev/null || true`
 
 A repo whose work folder is a symlink into another git repo (the issue repo) keeps its issues there. Pass each issue file that you changed as a `<work folder>/...` path. The same call commits only those issue files in the issue repo, with the code repo name and hash in the body, and pushes both. All sessions share the issue repo, so the script does not commit the other changes there. For a file in `<work folder>/issues/done/`, it also commits the removal of the old path in `<work folder>/issues/`.
 
