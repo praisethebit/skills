@@ -106,9 +106,11 @@ A ticket that changes what a product does also changes the behavior spec of that
 
 ## Owner check
 
-A ticket with `owner_check: yes` does not close before the owner uses the changed app on the local machine. Step 4.10 of `/implement` runs the check.
+A ticket with `owner_check: yes` does not close before the owner uses the changed app, or plays the changed game, on the local machine. Step 4.10 of `/implement` runs the check.
 
-- **Writers.** `add-issue`, `/to-tickets` and the end step of `/grill-with-docs` write `owner_check: yes` on a ticket that they make, or turn into `stage: next`, whose criteria change a screen, a text or a control that the owner sees. Each other ticket gets no key.
+- **Writers.** `add-issue`, `/to-tickets` and the end step of `/grill-with-docs` write `owner_check: yes` by these rules on a ticket that they make, or turn into `stage: next`. Each other ticket gets no key.
+  - In a repo with a `GDD.md` (a game): the key is for a ticket whose criteria change the feel, the look or the sound of the game, and for no other ticket. A changed menu or text of the game counts as the look.
+  - In each other repo: the key is for a ticket whose criteria change a screen, a text or a control that the owner sees.
 - **No key.** A Finish ticket (its title starts with "Finish") gets no key. `add-issue` writes no key when it appends a finding to an open ticket.
 
 ## Review key
