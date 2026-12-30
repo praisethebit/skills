@@ -114,7 +114,7 @@ REVIEW_COMMAND_TAG = "<command-name>/workflow-review</command-name>"
 
 
 def has_review_command(path: Path) -> bool:
-    """True if any user message of the session holds the /workflow-review command tag.
+    """True if the session ran /workflow-review: by the command tag in a user message, or by a Skill call.
 
     why: a review session must not score itself. The session can start with /clear
     or /model, so the check covers all user messages, not only the first.
@@ -122,10 +122,16 @@ def has_review_command(path: Path) -> bool:
     try:
         for obj in iter_jsonl_records(path):
             message = obj.get("message")
-            if obj.get("type") != "user" or not isinstance(message, dict):
+            if not isinstance(message, dict):
                 continue
-            if REVIEW_COMMAND_TAG in extract_text(message.get("content")):
+            content = message.get("content")
+            if obj.get("type") == "user" and REVIEW_COMMAND_TAG in extract_text(content):
                 return True
+            # why: a prompt that names the skill in a sentence has no command tag, and the model then starts it with the Skill tool
+            if obj.get("type") == "assistant" and isinstance(content, list):
+                for block in content:
+                    if isinstance(block, dict) and block.get("name") == "Skill" and (block.get("input") or {}).get("skill") == "workflow-review":
+                        return True
     except OSError:
         return False
     return False
@@ -797,7 +803,9 @@ def session_matches_repo(cwd, repo: Path) -> bool:
         return False
     if re.match(r"^[A-Za-z]:[\\/]", cwd) or "\\" in cwd:
         # why: a PosixPath of a Windows cwd would be relative to the script cwd
-        return PureWindowsPath(cwd).name == repo.name
+        # why: `claude -w` records <repo>/.claude/worktrees/<id>, so the repo name is the folder before .claude
+        root = re.split(r"[\\/]\.claude[\\/]worktrees[\\/]", cwd)[0]
+        return PureWindowsPath(root).name == repo.name
     p = Path(cwd)
     try:
         if p.resolve().is_relative_to(repo):

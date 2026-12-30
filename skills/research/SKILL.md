@@ -15,7 +15,7 @@ Local extension: read `~/.claude/local/research.md` when it exists, and follow i
    3. All other research: `<work folder>/research/<slug>.md`.
 
    Done when you have one absolute path.
-3. **Start.** Call the Agent tool with `subagent_type: general-purpose`, `run_in_background: true` and `model` set to the session model. Do not use `Explore`: it runs on Haiku and cannot write a file. Put in the prompt the question, the sub-questions, the path and the full **Agent rules** section below. Tell the user the path, then keep working.
+3. **Start.** Call the Agent tool with `subagent_type: general-purpose`, `run_in_background: true` and `model` set to the session model, or to `opus` when the session runs on Fable. Do not use `Explore`: it runs on Haiku and cannot write a file. Put in the prompt the question, the sub-questions, the path and the full **Agent rules** section below. Tell the user the path, then keep working.
 4. **Report.** When the agent is done, read the file. Give the user the path, the `## Summary`, the `## Gaps` and each flagged source.
 
 ## Agent rules

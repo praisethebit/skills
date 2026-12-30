@@ -2,7 +2,7 @@
 
 ## 6. Write the audit log
 
-If the work folder of the repo exists, write `<work folder>/audits/YYYY-MM-DD-HHMM.md` with this fixed layout. A finding has its path and its symbol, not a line number. Why: line numbers move with each commit.
+First get the answer of the user to the question of step 5 (sub-step 7.1), because the log records it. If the work folder of the repo exists, write `<work folder>/audits/YYYY-MM-DD-HHMM.md` with this fixed layout. A finding has its path and its symbol, not a line number. Why: line numbers move with each commit.
 
 ```
 # Audit YYYY-MM-DD HH:MM

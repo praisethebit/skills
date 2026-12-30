@@ -6,9 +6,9 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 
 ## Workflow
 
-1. Plan: `/grill-with-docs`, then `/to-tickets`, in one session on Opus (default) or Fable. Start it with `claude --model opus`, or press `s` in the `/model` picker. Plain `/model opus` saves Opus as the default. Pick Fable by hand for a large epic. `/grill-with-docs`, `/to-tickets`, `/audit` and `/workflow-review` stop when the model is not Opus and not Fable.
+1. Plan: `/grill-with-docs`, then `/to-tickets`, in one session on Opus (default) or Fable. Start it with `claude --model opus`, or press `s` in the `/model` picker. Plain `/model opus` saves Opus as the default. In all projects, a session runs on Fable only when the user picks it by hand, for that session only: `s` in the `/model` picker, or `claude --model fable`. Do not recommend Fable as a default. `/grill-with-docs`, `/to-tickets`, `/audit` and `/workflow-review` stop when the model is not Opus and not Fable.
    1a. Size of a ticket: a maximum of 6 acceptance criteria, and work in one seam. Added findings (`add-issue`) can take a ticket to a maximum of 10 criteria. Use approximately 800 changed lines as a guide. The fixed checks that a repo copies into each ticket do not count. When an epic needs fixed checks (for example a UI review), put them in one "Finish" ticket at the end of the epic (all tickets of one `/to-tickets` run), not in each ticket. A Finish ticket fixes a maximum of 6 findings, high severity first. Each other finding becomes a new ticket. The Finish ticket closes when each high-severity finding is fixed or has a ticket.
-2. `/clear`. The default model is Sonnet.
+2. `/clear`. The default model is Opus.
 3. Implement one issue per session: `/implement NNN`. The skill implements, reviews, closes and ships the issue. Then `/clear` before the next issue.
    3a. To implement 2 or more issues of one repo at the same time, start each extra session in its own worktree: `claude -w <NNN>`. Two sessions in one checkout can lose edits, because the `pre-commit` hook stashes all unstaged edits during a commit. `commit-push` pushes the worktree commit to `main`. `ship` then updates the main checkout, when that checkout has no edits. In a worktree session, write each path as a literal absolute path.
 4. Run `/workflow-review` one time at the end of an epic (all tickets from one `/to-tickets`). The review proposes a change only for a gap that happened in two or more sessions, or for one failure that proves a rule is missing (for example a breach of a protective rule). After `/workflow-review` at the end of each epic, run `/audit <the folders that the epic changed>`. Before a release, or at the end of a project, run `/audit` on the whole repo.
@@ -33,6 +33,7 @@ The work folder of a repo holds its issues, specs, research and audit logs. The 
 ## Subagents
 
 - Set `model: sonnet` for a subagent that only reads, searches, lists or measures. With no `model`, a `general-purpose` subagent runs on the model of the session. Keep the session model for a subagent that designs, draws, writes or reviews.
+- In a Fable session, set `model: opus` on each subagent that would get the session model. An agent type that sets its own model (for example `Explore`) keeps it. Start a Fable subagent only when the user asks for one.
 
 ## Review rules
 

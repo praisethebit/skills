@@ -205,7 +205,20 @@ if (( ! issues_only )); then
   # why: -z keeps odd file names as they are
   removed=()
   while IFS= read -r -d '' r; do removed+=("$r"); done < <(git diff --cached --no-renames --name-only -z --diff-filter=D -- "$@")
-  if (( ${#removed[@]} == 0 )); then
+  # why: with core.filemode false, `git add` and a path commit take no mode from the work tree, so a staged +x or -x is lost
+  exe=() noexe=()
+  if [[ $(git config --type=bool core.filemode) == false ]]; then
+    while IFS=' ' read -r -d '' old new _ && IFS= read -r -d '' p; do
+      # why: git update-index stops on a file that is not in the work tree
+      [[ -e $p ]] || continue
+      case "$old $new" in
+        ":100755 100644") noexe+=("$p") ;;
+        ":100755 100755") ;;
+        *" 100755") exe+=("$p") ;;
+      esac
+    done < <(git diff --cached --no-renames --raw -z -- "$@")
+  fi
+  if (( ${#removed[@]} + ${#exe[@]} + ${#noexe[@]} == 0 )); then
     # why: a `git mv` or `git rm` leaves the old path out of the index, and then `git add` fails with "did not match"
     git reset -q -- "$@" 2>/dev/null || true
     git add -- "$@"
@@ -222,7 +235,6 @@ if (( ! issues_only )); then
     trap 'rm -rf "$tmpdir"; release_locks' EXIT
     export GIT_INDEX_FILE=$tmpdir/index
     git read-tree HEAD
-    git rm -q --cached --ignore-unmatch -- "${removed[@]}"
     addp=()
     for p in "$@"; do
       skip=0
@@ -230,6 +242,11 @@ if (( ! issues_only )); then
       (( skip )) || addp+=("$p")
     done
     (( ${#addp[@]} == 0 )) || git add -- "${addp[@]}"
+    # why: after the add, because a passed folder must still be in the index, and the add can put a removed file back
+    # why: git rm stops with an error when it gets no path
+    (( ${#removed[@]} == 0 )) || git rm -q --cached --ignore-unmatch -- "${removed[@]}"
+    (( ${#exe[@]} == 0 )) || git update-index --chmod=+x -- "${exe[@]}"
+    (( ${#noexe[@]} == 0 )) || git update-index --chmod=-x -- "${noexe[@]}"
     git commit -q -F - <<<"$msg" || { echo "ship: FAILED commit in the code repo, nothing pushed: see the failed hook above" >&2; exit 1; }
     unset GIT_INDEX_FILE
     rm -rf "$tmpdir"
